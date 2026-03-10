@@ -18,11 +18,13 @@ void initLCD()
     Graphics_initContext(&g_sContext, &g_sCrystalfontz128x128);
 
     Graphics_setBackgroundColor(&g_sContext, GRAPHICS_COLOR_WHITE);
+    GrContextFontSet(&g_sContext, &g_sFontFixed6x8);
     Graphics_clearDisplay(&g_sContext);
 }
 
 void drawCharacter()
 {
+
     Graphics_Rectangle head = {55, 15, 73, 43};
 
     // Head (square)
@@ -71,13 +73,66 @@ void drawCharacter()
     Graphics_drawLine(&g_sContext, 50, 115, 60, 115);
     Graphics_drawLine(&g_sContext, 70, 115, 80, 115);
 
-    // Text
-    Graphics_drawStringCentered(&g_sContext,
-                                (int8_t *)"TUNG SAHUR",
-                                AUTO_STRING_LENGTH,
-                                64,
-                                120,
-                                OPAQUE_TEXT);
+    // speech bubble background
+    Graphics_setForegroundColor(&g_sContext, GRAPHICS_COLOR_WHITE);
+    Graphics_fillCircle(&g_sContext, 25, 25, 18);
+
+    // speech bubble outline
+    Graphics_setForegroundColor(&g_sContext, GRAPHICS_COLOR_BLACK);
+    Graphics_drawCircle(&g_sContext, 25, 25, 18);
+
+    // small bubble tail pointing toward character
+    Graphics_drawLine(&g_sContext, 35, 35, 45, 35);
+    Graphics_drawLine(&g_sContext, 33, 35, 43, 35);
+
+    // text "67"
+    Graphics_drawStringCentered(&g_sContext, (int8_t *)"67", AUTO_STRING_LENGTH, 25, 25, OPAQUE_TEXT);
+}
+
+void animateBat()
+{
+    int i;
+
+    while(1)
+    {
+        // raise bat toward head
+        for(i = 0; i < 55; i++)
+        {
+            // erase old bat
+            Graphics_setForegroundColor(&g_sContext, GRAPHICS_COLOR_WHITE);
+            Graphics_drawLine(&g_sContext, 85,65,115,95-i);
+            Graphics_drawLine(&g_sContext, 85,65,114,96-i);
+            Graphics_drawLine(&g_sContext, 85,65,113,97-i);
+            Graphics_drawLine(&g_sContext, 85,65,112,98-i);
+
+            // draw new bat slightly higher
+            Graphics_setForegroundColor(&g_sContext, 0x4A2A);
+            Graphics_drawLine(&g_sContext, 85,65,115,95-(i+1));
+            Graphics_drawLine(&g_sContext, 85,65,114,96-(i+1));
+            Graphics_drawLine(&g_sContext, 85,65,113,97-(i+1));
+            Graphics_drawLine(&g_sContext, 85,65,112,98-(i+1));
+
+            __delay_cycles(1000);
+        }
+
+        // lower bat back
+        for(i = 55; i > 0; i--)
+        {
+            Graphics_setForegroundColor(&g_sContext, GRAPHICS_COLOR_WHITE);
+            Graphics_drawLine(&g_sContext, 85,65,115,95-i);
+            Graphics_drawLine(&g_sContext, 85,65,114,96-i);
+            Graphics_drawLine(&g_sContext, 85,65,113,97-i);
+            Graphics_drawLine(&g_sContext, 85,65,112,98-i);
+
+            Graphics_setForegroundColor(&g_sContext, 0x4A2A);
+            Graphics_drawLine(&g_sContext, 85,65,115,95-(i-1));
+            Graphics_drawLine(&g_sContext, 85,65,114,96-(i-1));
+            Graphics_drawLine(&g_sContext, 85,65,113,97-(i-1));
+            Graphics_drawLine(&g_sContext, 85,65,112,98-(i-1));
+
+            __delay_cycles(1000);
+        }
+    }
 }
 
 void init()
@@ -94,6 +149,7 @@ int main(void)
     init();
 
     drawCharacter();
+    animateBat();
 
     while(1)
     {
